@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI OX 퀴즈 | AI 시대의 진로 탐색</title>
+<style>
+  :root {
+    --navy: #15246B; --ink: #1E2547; --blue: #3355E0; --violet: #7048E8;
+    --sky: #DCE4FF; --lav: #ECE6FF; --muted: #6B7499; --ok: #1C8F6A; --no: #D64545;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    color: var(--ink);
+    background: linear-gradient(135deg, #ffffff 0%, #EEF2FF 55%, #DCE4FF 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 2.5vh 3vw; overflow-x: hidden; position: relative;
+  }
+  body::before {
+    content: ""; position: fixed; right: -18vw; bottom: -30vh; width: 60vw; height: 60vw;
+    border-radius: 50%; background: radial-gradient(circle, rgba(112,72,232,.16), rgba(51,85,224,0) 70%);
+    pointer-events: none;
+  }
+  .card {
+    position: relative; width: min(1200px, 100%); min-height: min(88vh, 760px);
+    background: #fff; border: 1.5px solid var(--sky); border-radius: 28px;
+    box-shadow: 0 18px 50px rgba(21,36,107,.12);
+    padding: clamp(24px, 4vh, 48px) clamp(24px, 4vw, 64px);
+    display: flex; flex-direction: column;
+  }
+  .screen { display: none; flex: 1; flex-direction: column; }
+  .screen.active { display: flex; }
+
+  /* start */
+  .pill { align-self: flex-start; background: var(--navy); color: #fff; border-radius: 999px;
+    padding: .45em 1.2em; font-weight: 700; font-size: clamp(14px, 1.6vw, 20px); }
+  .start-title { margin-top: 4vh; font-size: clamp(40px, 6.5vw, 88px); font-weight: 800; line-height: 1.15; color: var(--navy); }
+  .start-title .grad { background: linear-gradient(90deg, var(--blue), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .start-sub { margin-top: 2.5vh; font-size: clamp(18px, 2.2vw, 28px); color: var(--muted); }
+  .rules { margin-top: 4vh; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .rule { background: #F6F8FF; border: 1.5px solid var(--sky); border-radius: 18px; padding: 18px 22px; }
+  .rule b { display: block; color: var(--blue); font-size: clamp(16px, 1.7vw, 22px); margin-bottom: 6px; }
+  .rule span { font-size: clamp(14px, 1.4vw, 18px); color: var(--ink); }
+  .spacer { flex: 1; }
+  .btn { border: 0; cursor: pointer; font-family: inherit; font-weight: 800; border-radius: 18px;
+    font-size: clamp(18px, 2vw, 26px); padding: .75em 1.8em; transition: transform .12s, box-shadow .12s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:focus-visible { outline: 4px solid var(--violet); outline-offset: 3px; }
+  .btn.primary { background: linear-gradient(90deg, var(--blue), var(--violet)); color: #fff; box-shadow: 0 8px 22px rgba(51,85,224,.3); }
+  .btn.ghost { background: #fff; color: var(--navy); border: 2px solid var(--sky); }
+  .row { display: flex; gap: 16px; align-items: center; justify-content: flex-end; margin-top: 3vh; }
+
+  /* question */
+  .top { display: flex; align-items: center; gap: 18px; }
+  .qnum { background: var(--navy); color: #fff; border-radius: 999px; padding: .35em 1.1em; font-weight: 800; font-size: clamp(16px, 1.8vw, 24px); white-space: nowrap; }
+  .bar { flex: 1; height: 12px; background: #EEF2FF; border-radius: 999px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--blue), var(--violet)); border-radius: 999px; transition: width .35s; }
+  .score-mini { font-weight: 700; color: var(--muted); font-size: clamp(14px, 1.5vw, 20px); white-space: nowrap; }
+  .topic { margin-top: 3.5vh; color: var(--violet); font-weight: 700; font-size: clamp(15px, 1.6vw, 21px); }
+  .question { margin-top: 1.2vh; font-size: clamp(28px, 3.6vw, 52px); font-weight: 800; line-height: 1.35; color: var(--navy); word-break: keep-all; }
+  .ox { margin-top: 4vh; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2.5vw, 36px); flex: 1; max-height: 34vh; min-height: 170px; }
+  .ox button { border-radius: 26px; cursor: pointer; font-family: inherit; font-weight: 900; font-size: clamp(80px, 12vw, 170px); line-height: 1;
+    border: 3px solid transparent; transition: transform .12s, opacity .2s, box-shadow .2s; display: flex; align-items: center; justify-content: center; }
+  .ox button:hover:not(:disabled) { transform: translateY(-4px); }
+  .ox button:focus-visible { outline: 5px solid var(--violet); outline-offset: 4px; }
+  .ox .o { background: #EAF0FF; color: var(--blue); border-color: #C9D5FF; }
+  .ox .x { background: #F1ECFF; color: var(--violet); border-color: #D8CCFF; }
+  .ox button:disabled { cursor: default; }
+  .ox button.dim { opacity: .3; }
+  .ox button.right { box-shadow: 0 0 0 6px var(--ok) inset; }
+  .ox button.wrong { box-shadow: 0 0 0 6px var(--no) inset; }
+
+  .feedback { display: none; margin-top: 3vh; border-radius: 20px; padding: 20px 26px; background: #F6F8FF; border: 1.5px solid var(--sky); }
+  .feedback.show { display: block; animation: rise .25s ease-out; }
+  .verdict { font-weight: 900; font-size: clamp(22px, 2.6vw, 34px); }
+  .verdict.ok { color: var(--ok); } .verdict.no { color: var(--no); }
+  .verdict small { color: var(--navy); font-weight: 700; font-size: .7em; margin-left: .6em; }
+  .explain { margin-top: 8px; font-size: clamp(17px, 1.9vw, 25px); line-height: 1.55; word-break: keep-all; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* result */
+  .result-head { margin-top: 2vh; display: flex; align-items: flex-end; gap: 28px; flex-wrap: wrap; }
+  .big-score { font-size: clamp(70px, 10vw, 140px); font-weight: 900; line-height: 1;
+    background: linear-gradient(90deg, var(--blue), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .big-score span { font-size: .4em; }
+  .result-msg { font-size: clamp(22px, 2.6vw, 34px); font-weight: 800; color: var(--navy); padding-bottom: .4em; }
+  .review { margin-top: 3vh; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 18px; }
+  .review div { display: flex; gap: 12px; align-items: baseline; font-size: clamp(14px, 1.45vw, 19px); padding: 8px 12px; border-radius: 12px; background: #F6F8FF; }
+  .review b { flex: none; width: 2.4em; text-align: center; border-radius: 8px; color: #fff; font-size: .9em; padding: 2px 0; }
+  .review .r b { background: var(--ok); } .review .w b { background: var(--no); }
+  .review span { word-break: keep-all; }
+  .review em { font-style: normal; flex: none; font-weight: 800; color: var(--navy); }
+  .footer { margin-top: 2vh; color: var(--muted); font-size: clamp(12px, 1.2vw, 15px); }
+  @media (max-width: 760px) { .rules, .review { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="card">
+
+  <!-- start -->
+  <section class="screen active" id="start" aria-labelledby="startTitle">
+    <span class="pill">AI 시대의 진로 탐색 | P고등학교 2학년 진로 특강</span>
+    <h1 class="start-title" id="startTitle"><span class="grad">AI</span> OX 퀴즈</h1>
+    <p class="start-sub">AI, 얼마나 알고 쓰고 있나요? 10문제로 확인해 봅시다.</p>
+    <div class="rules">
+      <div class="rule"><b>1. 문제를 읽고</b><span>맞으면 O, 틀리면 X를 고릅니다.</span></div>
+      <div class="rule"><b>2. 바로 확인</b><span>고르면 정답과 해설이 나옵니다.</span></div>
+      <div class="rule"><b>3. 키보드도 가능</b><span>O 키, X 키, 다음은 Enter</span></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="row"><button class="btn primary" id="startBtn">시작하기</button></div>
+    <p class="footer">강사 한서윤</p>
+  </section>
+
+  <!-- question -->
+  <section class="screen" id="quiz" aria-live="polite">
+    <div class="top">
+      <span class="qnum" id="qnum">1 / 10</span>
+      <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+      <span class="score-mini" id="scoreMini">맞힌 문제 0</span>
+    </div>
+    <p class="topic" id="topic"></p>
+    <h2 class="question" id="question"></h2>
+    <div class="ox">
+      <button class="o" id="btnO" aria-label="O, 맞다">O</button>
+      <button class="x" id="btnX" aria-label="X, 틀리다">X</button>
+    </div>
+    <div class="feedback" id="feedback">
+      <p class="verdict" id="verdict"></p>
+      <p class="explain" id="explain"></p>
+    </div>
+    <div class="row"><button class="btn primary" id="nextBtn" hidden>다음 문제</button></div>
+  </section>
+
+  <!-- result -->
+  <section class="screen" id="result">
+    <span class="pill">결과</span>
+    <div class="result-head">
+      <p class="big-score" id="bigScore">0<span> / 10</span></p>
+      <p class="result-msg" id="resultMsg"></p>
+    </div>
+    <div class="review" id="review"></div>
+    <div class="spacer"></div>
+    <div class="row"><button class="btn ghost" id="againBtn">처음부터 다시</button></div>
+  </section>
+</main>
+
+<script>
+const QUIZ = [
+  { topic: 'AI의 원리', q: 'AI가 자신 있게 말한 답은 사실이다.', a: 'X',
+    e: 'AI는 틀린 내용도 그럴듯하게 만들어 낼 수 있습니다(환각). 말투가 확신에 차 있어도 사실이라는 보장은 없습니다.' },
+  { topic: '직업의 변화', q: 'AI가 직업을 통째로 없애기보다, 직업 안의 업무 일부를 바꾸는 경우가 많다.', a: 'O',
+    e: '반복 업무는 AI가 맡고, 판단, 공감, 책임이 필요한 일은 사람에게 남는 경우가 많습니다.' },
+  { topic: 'AI의 원리', q: '생성형 AI는 같은 질문에 항상 똑같은 답을 한다.', a: 'X',
+    e: '같은 질문이라도 물을 때마다 답이 달라질 수 있습니다. 그래서 한 번의 답만 믿으면 안 됩니다.' },
+  { topic: 'AI의 원리', q: 'AI는 학습한 자료에 담긴 편견을 그대로 따라 할 수 있다.', a: 'O',
+    e: '학습 자료에 치우친 내용이 있으면 AI의 답도 치우칠 수 있습니다.' },
+  { topic: '안전한 사용', q: 'AI 대화창에 입력한 이름, 학교, 연락처는 대화를 끝내면 완전히 사라진다.', a: 'X',
+    e: '서비스에 따라 대화 내용이 저장되거나 AI를 개선하는 데 쓰일 수 있습니다. 개인정보는 처음부터 입력하지 않는 것이 원칙입니다.' },
+  { topic: '글쓰기와 AI', q: 'AI에게 "고쳐 줘"보다 "약한 곳을 짚어 줘"라고 부탁하면 내 글을 지킬 수 있다.', a: 'O',
+    e: '고쳐 쓰게 하면 AI의 문장이 되지만, 짚어 달라고 하면 고치는 사람은 끝까지 나입니다.' },
+  { topic: '확인하는 습관', q: 'AI 답이 맞는지 확인하려면 다른 AI에게 한 번 더 물어보면 충분하다.', a: 'X',
+    e: '커리어넷이나 공공기관 자료처럼 믿을 만한 출처와 직접 대조해야 합니다.' },
+  { topic: '안전한 사용', q: '생성형 AI 서비스는 이용할 수 있는 나이 기준을 정해 두고 있다.', a: 'O',
+    e: '대부분의 서비스가 최소 나이를 정해 두고, 미성년자에게는 보호자 동의를 요구하기도 합니다. 서비스마다 기준이 다르니 직접 확인해야 합니다.' },
+  { topic: '글쓰기와 AI', q: 'AI가 써 준 자기소개서도 내 이름으로 내면 내 이야기가 된다.', a: 'X',
+    e: '자기소개서는 내 경험과 생각을 보여 주는 글입니다. AI가 만든 일반적인 문장으로는 내가 드러나지 않습니다.' },
+  { topic: '글쓰기와 AI', q: 'AI로 만든 글이나 그림을 내가 직접 만든 것처럼 과제로 내면 문제가 될 수 있다.', a: 'O',
+    e: 'AI를 썼다면 그 사실을 밝혀야 합니다. 학교마다 생성형 AI 사용 지침이 있으니 따라야 합니다.' },
+];
+
+const $ = (id) => document.getElementById(id);
+let idx = 0, score = 0, answers = [], locked = false;
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
+}
+function render() {
+  const item = QUIZ[idx];
+  locked = false;
+  $('qnum').textContent = `${idx + 1} / ${QUIZ.length}`;
+  $('bar').style.width = `${(idx / QUIZ.length) * 100}%`;
+  $('scoreMini').textContent = `맞힌 문제 ${score}`;
+  $('topic').textContent = item.topic;
+  $('question').textContent = item.q;
+  ['btnO', 'btnX'].forEach((b) => { const el = $(b); el.disabled = false; el.className = b === 'btnO' ? 'o' : 'x'; });
+  $('feedback').className = 'feedback';
+  $('nextBtn').hidden = true;
+  $('nextBtn').textContent = idx === QUIZ.length - 1 ? '결과 보기' : '다음 문제';
+  $('btnO').focus();
+}
+function choose(pick) {
+  if (locked) return;
+  locked = true;
+  const item = QUIZ[idx], correct = pick === item.a;
+  if (correct) score++;
+  answers.push(correct);
+  const picked = pick === 'O' ? $('btnO') : $('btnX');
+  const other = pick === 'O' ? $('btnX') : $('btnO');
+  [picked, other].forEach((b) => (b.disabled = true));
+  picked.classList.add(correct ? 'right' : 'wrong');
+  if (correct) other.classList.add('dim'); else { other.classList.add('right'); }
+  $('verdict').className = 'verdict ' + (correct ? 'ok' : 'no');
+  $('verdict').innerHTML = (correct ? '정답입니다!' : '아쉬워요') + `<small>정답: ${item.a}</small>`;
+  $('explain').textContent = item.e;
+  $('feedback').className = 'feedback show';
+  $('scoreMini').textContent = `맞힌 문제 ${score}`;
+  $('bar').style.width = `${((idx + 1) / QUIZ.length) * 100}%`;
+  $('nextBtn').hidden = false;
+  $('nextBtn').focus();
+}
+function next() {
+  if (!locked) return;
+  if (idx < QUIZ.length - 1) { idx++; render(); } else finish();
+}
+function finish() {
+  show('result');
+  $('bigScore').innerHTML = `${score}<span> / ${QUIZ.length}</span>`;
+  $('resultMsg').textContent =
+    score === QUIZ.length ? 'AI를 똑똑하게 쓰는 사람이에요!' :
+    score >= 7 ? '잘했어요! 틀린 문제만 다시 볼까요?' :
+    score >= 4 ? '좋은 출발이에요. 오늘 특강에서 함께 알아봐요.' :
+    '오늘 특강이 끝나면 다시 풀어 봐요!';
+  $('review').innerHTML = QUIZ.map((it, i) =>
+    `<div class="${answers[i] ? 'r' : 'w'}"><b>${answers[i] ? '정답' : '오답'}</b><em>${i + 1}. ${it.a}</em><span>${it.q}</span></div>`).join('');
+  $('againBtn').focus();
+}
+function restart() { idx = 0; score = 0; answers = []; show('quiz'); render(); }
+
+$('startBtn').onclick = restart;
+$('againBtn').onclick = () => show('start');
+$('btnO').onclick = () => choose('O');
+$('btnX').onclick = () => choose('X');
+$('nextBtn').onclick = next;
+document.addEventListener('keydown', (e) => {
+  if (!$('quiz').classList.contains('active')) {
+    if (e.key === 'Enter' && $('start').classList.contains('active')) restart();
+    return;
+  }
+  const k = e.key.toLowerCase();
+  if (k === 'o' || k === 'ㅐ') choose('O');
+  else if (k === 'x' || k === 'ㅌ') choose('X');
+  else if (k === 'enter' && locked) { e.preventDefault(); next(); }
+});
+</script>
+</body>
+</html>
